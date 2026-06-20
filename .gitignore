@@ -1,0 +1,29 @@
+# Visual Studio / CMake
+.vs/
+out/
+build/
+cmake-build-*/
+CMakeUserPresets.json
+
+# Compiled files
+*.exe
+*.dll
+*.lib
+*.obj
+*.pdb
+*.ilk
+
+# Runtime data and private debug output
+*.sqlite
+*.sqlite3
+debug.html
+debug-*.html
+debug-*.js
+
+# Qt Creator
+*.user
+*.user.*
+
+# OS files
+Thumbs.db
+.DS_Store
