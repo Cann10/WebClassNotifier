@@ -14,6 +14,8 @@ Qt 6とC++で作成した、Windows 11向けのWebClass未読通知アプリで�
 - GUIからURL、ユーザーID、パスワード、Webhook URLを設定
 - 通信確認用のログとDebugビルド用HTML保存
 
+設計の詳細（構成・処理の流れ）は [docs/DESIGN.md](docs/DESIGN.md) にまとめています。
+
 ## 動作環境
 
 - Windows 11
