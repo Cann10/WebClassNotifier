@@ -32,17 +32,24 @@ Qtは次のモジュールを使用します。
 ## ビルド
 
 1. Qt 6のMSVC 2022 64-bit版をインストールします。
-2. `CMakeLists.txt` の `CMAKE_PREFIX_PATH` を自分のQtインストール先に合わせます。
-3. Visual Studioでこのフォルダを開きます。
-4. CMake構成を実行し、`WebClassNotifier` をビルドします。
+2. Visual Studioでこのフォルダを開きます。
+3. CMake構成を実行し、`WebClassNotifier` をビルドします。
 
-現在の初期値は次のパスです。
-
-```cmake
-set(CMAKE_PREFIX_PATH "C:/Qt/6.11.1/msvc2022_64")
-```
+`C:/Qt/6.11.1/msvc2022_64` にQtがあれば自動で使います。別の場所にある場合は、CMake構成時に `-DCMAKE_PREFIX_PATH=<Qtのフォルダ>` を渡してください。
 
 ビルド後は `windeployqt` が必要なQt DLLとプラグインを実行ファイルの隣へ配置します。
+
+## テスト
+
+画面とネットワークを使わない部分（URLの整形、通知の判定キー、パスワードの暗号化と保存）を Qt Test で確認しています。テストは一時フォルダの設定ファイルを使うため、実際の設定には触れません。
+
+```sh
+cmake -S . -B build
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
+```
+
+GitHub Actions で、push と pull request のたびに Windows と Linux でビルドとテストを実行しています。DPAPI を使う暗号化のテストは Windows でだけ実行されます。
 
 ## 使い方
 

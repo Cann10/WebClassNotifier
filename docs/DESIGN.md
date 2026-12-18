@@ -12,6 +12,7 @@ WebClassの未読情報を定期取得し、前回値から増加した場合に
 | `SettingsDialog` | WebClassとDiscordの設定入力 |
 | `AppSettings` | `QSettings`による設定・前回値の保存 |
 | `SecretProtector` | DPAPIによるパスワードの暗号化・復号 |
+| `PasswordStore` | パスワードの保存・読み込みと、平文からの移し替え |
 | `AppController` | 定期実行、通信、比較、通知の制御 |
 | `WebClassClient` | ログイン、Cookie維持、未読件数APIの呼び出し |
 | `NotificationManager` | Windows通知とDiscord Webhook送信 |
