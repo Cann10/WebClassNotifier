@@ -23,6 +23,7 @@ add_executable(WebClassNotifier WIN32
     include/AppSettings.h
     include/DatabaseManager.h
     include/WebClassItem.h
+    include/SecretProtector.h
     src/main.cpp
     src/MainWindow.cpp
     src/SettingsDialog.cpp
@@ -32,6 +33,7 @@ add_executable(WebClassNotifier WIN32
     src/DatabaseManager.cpp
     src/NotificationManager.cpp
     src/WebClassItem.cpp
+    src/SecretProtector.cpp
 )
 
 target_include_directories(WebClassNotifier PRIVATE include)
@@ -41,6 +43,11 @@ target_link_libraries(WebClassNotifier PRIVATE
     Qt6::Network
     Qt6::Sql
 )
+
+# パスワードの暗号化（DPAPI）に使います。
+if(WIN32)
+    target_link_libraries(WebClassNotifier PRIVATE crypt32)
+endif()
 
 # Visual Studioからそのまま実行できるように、ビルド後にQtのDLLを配置します。
 # Qt6Sql.dllだけでなく、SQLite用プラグイン(qsqlite.dll)などもwindeployqtがコピーします。
