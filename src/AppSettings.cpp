@@ -1,52 +1,10 @@
 #include "AppSettings.h"
 
-#include "SecretProtector.h"
+#include "PasswordStore.h"
 
 #include <QRegularExpression>
 #include <QSettings>
 #include <QUrl>
-
-namespace {
-
-// 暗号化したパスワードの保存先です。
-const char* const kProtectedPasswordKey = "webclass/passwordProtected";
-// 以前のバージョンが平文で保存していた場所です。読み込み後に暗号化して移し替えます。
-const char* const kLegacyPasswordKey = "webclass/password";
-
-void savePassword(QSettings& settings, const QString& password)
-{
-    if (password.isEmpty()) {
-        settings.remove(kProtectedPasswordKey);
-        settings.remove(kLegacyPasswordKey);
-        return;
-    }
-
-    const QString protectedPassword = SecretProtector::protect(password);
-    if (!protectedPassword.isEmpty()) {
-        settings.setValue(kProtectedPasswordKey, protectedPassword);
-        settings.remove(kLegacyPasswordKey);
-        return;
-    }
-
-    // 暗号化できない環境では、従来どおりの保存にとどめます。
-    settings.setValue(kLegacyPasswordKey, password);
-}
-
-QString loadPassword(QSettings& settings)
-{
-    if (settings.contains(kProtectedPasswordKey)) {
-        return SecretProtector::unprotect(settings.value(kProtectedPasswordKey).toString());
-    }
-
-    const QString legacyPassword = settings.value(kLegacyPasswordKey).toString();
-    if (!legacyPassword.isEmpty() && SecretProtector::isAvailable()) {
-        // 平文の値が残っていたら、暗号化して保存し直します。
-        savePassword(settings, legacyPassword);
-    }
-    return legacyPassword;
-}
-
-} // namespace
 
 QString AppSettings::normalizeBaseUrl(const QString& baseUrl)
 {
@@ -98,7 +56,7 @@ SettingsData AppSettings::load() const
     // 古い壊れたURLも、読み込んだ時点で修正版へ置き換えます。
     settings.setValue("webclass/baseUrl", data.baseUrl);
     data.userId = settings.value("webclass/userId").toString();
-    data.password = loadPassword(settings);
+    data.password = PasswordStore::load(settings);
     data.discordEnabled = settings.value("discord/enabled", false).toBool();
     data.discordWebhookUrl = settings.value("discord/webhookUrl").toString();
     return data;
@@ -110,7 +68,7 @@ void AppSettings::save(const SettingsData& data) const
 
     settings.setValue("webclass/baseUrl", normalizeBaseUrl(data.baseUrl));
     settings.setValue("webclass/userId", data.userId);
-    savePassword(settings, data.password);
+    PasswordStore::save(settings, data.password);
     settings.setValue("discord/enabled", data.discordEnabled);
     settings.setValue("discord/webhookUrl", data.discordWebhookUrl);
 }
